@@ -171,6 +171,7 @@ def train_one_epoch(config: dict, lrs, xy_pe, xywh_pe, frame_pe, model, train_st
     
     
     # 生成采样网格坐标
+    n_grid = config["PATCH_GRID"]
     dim = config["DIM"]
     len_sampled_feature = config["PATCH_GRID"] * config["PATCH_GRID"] * 3
     x = torch.linspace(0, n_grid - 1, n_grid, dtype=torch.float32).to(device)
