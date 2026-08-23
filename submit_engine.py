@@ -139,7 +139,7 @@ class Submitter:
         return np.nanmean(time_per_frame)
 
     def write_results(self, tracks_result: dict):
-        assert self.dataset_name in ["DanceTrack", "SportsMOT", "MOT17", "MOT20"], f"{self.dataset_name} dataset is not supported for submit process."
+        assert self.dataset_name in ["DanceTrack", "SportsMOT", "MOT17", "MOT20", "DETRAC"], f"{self.dataset_name} dataset is not supported for submit process."
         
         with open(os.path.join(self.predict_dir, f"{self.seq_name}.txt"), "a") as file:
             for value in tracks_result.values():
@@ -195,6 +195,10 @@ def submit(config: dict):
     elif dataset_name == "MOT20":
         data_split_dir = path.join(data_root, dataset_name, dataset_split)
         seq_names = os.listdir(data_split_dir)
+    elif dataset_name == "DETRAC":
+        data_split_dir = path.join(data_root, dataset_name, dataset_split)
+        seq_names = [n for n in os.listdir(data_split_dir)
+                     if os.path.isdir(os.path.join(data_split_dir, n))]
     else:
         raise NotImplementedError(f"Do not support this Dataset name: {dataset_name}")
     
@@ -217,7 +221,10 @@ def submit(config: dict):
         fps_list.append(fps)
     print(f"Average FPS: {np.nanmean(fps_list)}")
     
-    if dataset_split == "val":
+    if dataset_name == "DETRAC":
+        print(f"Tracker outputs: {os.path.join(outputs_dir, 'tracker')}")
+        print("Run TrackEval separately on this folder.")
+    elif dataset_split == "val":
         tracker_dir = os.path.join(outputs_dir, "tracker")
         data_dir = os.path.join(data_root, dataset_name)
         if dataset_name == "DanceTrack" or dataset_name == "SportsMOT":
