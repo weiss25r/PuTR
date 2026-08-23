@@ -29,6 +29,8 @@ class SeqDataset(Dataset):
             det_path = os.path.join(seq_dir, 'det', 'byte065.txt')
         elif 'MOT20' in seq_dir:
             det_path = os.path.join(seq_dir, 'det', 'byte065.txt')
+        elif 'DETRAC' in seq_dir:
+            det_path = os.path.join(seq_dir, 'det', 'det.txt')
         else:
             raise NotImplementedError(f"SeqDataset DO NOT support dataset '{seq_dir}'")
         self.seq_dir = seq_dir
@@ -95,6 +97,11 @@ class SeqDataset(Dataset):
             elif 'MOT20' in self.seq_dir:
                 dets = np.concatenate([dets, np.ones((len(dets), 1), dtype=np.float32)], axis=1)
                 orig_dets = np.concatenate([orig_dets, np.ones((len(orig_dets), 1), dtype=np.float32)], axis=1)
+            
+            elif 'DETRAC' in self.seq_dir:
+                dets = np.concatenate([dets, np.ones((len(dets), 1), dtype=np.float32)], axis=1)
+                orig_dets = np.concatenate([orig_dets, np.ones((len(orig_dets), 1), dtype=np.float32)], axis=1)
+            
             else:
                 raise NotImplementedError(f"SeqDataset DO NOT support dataset '{self.seq_dir}'")
         
