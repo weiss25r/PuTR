@@ -171,7 +171,6 @@ def train_one_epoch(config: dict, lrs, xy_pe, xywh_pe, frame_pe, model, train_st
     
     
     # 生成采样网格坐标
-    n_grid = config["PATCH_GRID"]
     dim = config["DIM"]
     len_sampled_feature = config["PATCH_GRID"] * config["PATCH_GRID"] * 3
     x = torch.linspace(0, n_grid - 1, n_grid, dtype=torch.float32).to(device)
@@ -324,6 +323,7 @@ def train_one_epoch(config: dict, lrs, xy_pe, xywh_pe, frame_pe, model, train_st
         avg_box_per_frame = torch.clamp(avg_box_per_frame / (distributed_world_size() * n_boxes.shape[0]), min=1).tolist()
         
         loss = 0.
+        gt_matcher, affinity_matrix = None, None
         for bidx in range(batch_size):
             for _fidx in range(n_frames - 1):
                 class_avg_box = avg_box_per_frame[_fidx]

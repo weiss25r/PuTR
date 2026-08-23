@@ -5,11 +5,14 @@ import yaml
 
 from tqdm import tqdm
 from typing import List, Any
-from torch.utils import tensorboard as tb
 
 from log.log import MetricLog
 from utils.utils import is_main_process
 
+"""
+Tensorboard is disabled because it needs protobuf<3.21 and numpy<2 and it breaks opencv. 
+Compability is guaranteed
+"""
 
 class ProgressLogger:
     def __init__(self, total_len: int, head: str = None, only_main: bool = True):
@@ -41,13 +44,10 @@ class Logger:
         if (self.only_main and is_main_process()) or (self.only_main is False):
             self.logdir = logdir
             os.makedirs(self.logdir, exist_ok=True)
-            # os.makedirs(os.path.join(self.logdir, "tb_log"), exist_ok=True)
-            self.tb_iters_logger: tb.SummaryWriter = tb.SummaryWriter(log_dir=os.path.join(self.logdir, "tb_iters_log"))
-            self.tb_epochs_logger: tb.SummaryWriter = tb.SummaryWriter(log_dir=os.path.join(self.logdir, "tb_epochs_log"))
         else:
             self.logdir = None
-            self.tb_iters_logger: tb.SummaryWriter | None = None
-            self.tb_epochs_logger: tb.SummaryWriter | None = None
+        self.tb_iters_logger = None
+        self.tb_epochs_logger = None
         return
 
     def show(self, head: str = "", log: str | dict | MetricLog = ""):
@@ -119,72 +119,15 @@ class Logger:
         return
 
     def tb_add_scalar(self, tag: str, scalar_value: float, global_step: int, mode: str):
-        if (self.only_main and is_main_process()) or (self.only_main is False):
-            if mode == "iters":
-                writer: tb.SummaryWriter = self.tb_iters_logger
-            else:
-                writer: tb.SummaryWriter = self.tb_epochs_logger
-            writer.add_scalar(
-                tag=tag,
-                scalar_value=scalar_value,
-                global_step=global_step
-            )
+        """No-op, kept for call compatibility with train_engine.py."""
         return
 
     def tb_add_metric_log(self, log: MetricLog, steps: int, mode: str):
-        if (self.only_main and is_main_process()) or (self.only_main is False):
-            log_keys = log.metrics.keys()
-            box_l1_loss_keys, box_giou_loss_keys, label_focal_loss_keys = [], [], []
-            for k in log_keys:
-                if "box_l1_loss" in k:
-                    box_l1_loss_keys.append(k)  # like "frame0_box_l1_loss"
-                elif "box_giou_loss" in k:
-                    box_giou_loss_keys.append(k)
-                elif "label_focal_loss" in k:
-                    label_focal_loss_keys.append(k)
-                else:
-                    pass
-            if mode == "iters":
-                writer: tb.SummaryWriter = self.tb_iters_logger
-            else:
-                writer: tb.SummaryWriter = self.tb_epochs_logger
-            writer.add_scalars(
-                main_tag="box_l1_loss",
-                tag_scalar_dict={k.split("_")[0]: log.metrics[k].avg if mode == "iters" else log.metrics[k].global_avg
-                                 for k in box_l1_loss_keys},
-                global_step=steps
-            )
-            writer.add_scalars(
-                main_tag="box_giou_loss",
-                tag_scalar_dict={k.split("_")[0]: log.metrics[k].avg if mode == "iters" else log.metrics[k].global_avg
-                                 for k in box_giou_loss_keys},
-                global_step=steps
-            )
-            writer.add_scalars(
-                main_tag="label_focal_loss",
-                tag_scalar_dict={k.split("_")[0]: log.metrics[k].avg if mode == "iters" else log.metrics[k].global_avg
-                                 for k in label_focal_loss_keys},
-                global_step=steps
-            )
-
-            if "total_loss" in log_keys:
-                writer.add_scalar(
-                    tag="loss",
-                    scalar_value=log.metrics["total_loss"].avg
-                    if mode == "iters" else log.metrics["total_loss"].global_avg,
-                    global_step=steps
-                )
-        else:
-            pass
+        """No-op, kept for call compatibility with train_engine.py."""
         return
 
     def tb_add_git_version(self, git_version: str):
-        if (self.only_main and is_main_process()) or (self.only_main is False):
-            git_version = "null" if git_version is None else git_version
-            self.tb_iters_logger.add_text(tag="git_version", text_string=git_version)
-            self.tb_epochs_logger.add_text(tag="git_version", text_string=git_version)
-        else:
-            pass
+        """No-op, kept for call compatibility with train_engine.py."""
         return
 
 
@@ -194,5 +137,3 @@ def parser_to_dict(log: argparse.ArgumentParser) -> dict:
         if v:
             opts_dict[k] = v
     return opts_dict
-
-
