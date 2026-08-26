@@ -12,6 +12,16 @@ import cv2
 import data.transforms as T
 from torch.utils.data import Dataset
 
+
+def new_frame_dict():
+    """
+    Module-level factory instead of a lambda: on Windows the DataLoader workers
+    are spawned, not forked, so the dataset object gets pickled and a lambda
+    defined inside __init__ raises "Can't pickle local object".
+    """
+    return defaultdict(list)
+
+
 class MOT17(Dataset):
     def __init__(self, config: dict, split: str, transform):
         super(MOT17, self).__init__()
@@ -39,7 +49,7 @@ class MOT17(Dataset):
         self.sample_interval = None
         self.sample_vid_tmax = None
         
-        self.gts = defaultdict(lambda: defaultdict(list))
+        self.gts = defaultdict(new_frame_dict)
         self.vid_idx = dict()
         self.idx_vid = dict()
         

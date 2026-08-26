@@ -324,6 +324,7 @@ def train_one_epoch(config: dict, lrs, xy_pe, xywh_pe, frame_pe, model, train_st
         avg_box_per_frame = torch.clamp(avg_box_per_frame / (distributed_world_size() * n_boxes.shape[0]), min=1).tolist()
         
         loss = 0.
+        gt_matcher, affinity_matrix = None, None
         for bidx in range(batch_size):
             for _fidx in range(n_frames - 1):
                 class_avg_box = avg_box_per_frame[_fidx]
